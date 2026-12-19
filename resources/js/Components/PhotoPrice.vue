@@ -17,41 +17,43 @@ const props = defineProps({
 });
 
 
-const PROMO_EVENT_ID = 18;
-const ORIGINAL_PRICE = 5000;
+const PROMO_EVENTS = {
+    18: 5000,
+    19: 5000,
+};
 
 const numericPrice = computed(() => Number(props.price));
 
+const originalPrice = computed(() => {
+    const id = Number(props.eventId);
+    return id && Object.prototype.hasOwnProperty.call(PROMO_EVENTS, id)
+        ? PROMO_EVENTS[id]
+        : null;
+});
 
 const hasDiscount = computed(() => {
     return (
-        PROMO_EVENT_ID !== null &&
-        Number(props.eventId) === PROMO_EVENT_ID &&
+        originalPrice.value !== null &&
         numericPrice.value > 0 &&
-        numericPrice.value < ORIGINAL_PRICE
+        numericPrice.value < originalPrice.value
     );
 });
-
-
-
 </script>
 
 <template>
-
     <span
         v-if="variant === 'badge'"
         class="bg-[#E30613] text-white font-bold text-[10px] px-2 py-1 rounded-md shadow-sm inline-flex items-center gap-1.5"
     >
         <span v-if="hasDiscount" class="line-through opacity-75 font-normal">
-            ${{ ORIGINAL_PRICE }}
+            ${{ originalPrice }}
         </span>
         <span>${{ price }}</span>
     </span>
 
-
     <span v-else-if="variant === 'large'" class="flex flex-col items-center gap-2 mr-2">
         <span v-if="hasDiscount" class="text-gray-400 line-through text-2xl font-flux leading-none">
-            ${{ ORIGINAL_PRICE }}
+            ${{ originalPrice }}
         </span>
         <span class="text-[#E30613] font-flux text-4xl leading-none">
             ${{ price }}
@@ -60,7 +62,7 @@ const hasDiscount = computed(() => {
 
     <span v-else class="inline-flex items-baseline gap-1.5">
         <span v-if="hasDiscount" class="line-through opacity-60 text-[0.85em]">
-            ${{ ORIGINAL_PRICE }}
+            ${{ originalPrice }}
         </span>
         <span>${{ price }}</span>
     </span>
